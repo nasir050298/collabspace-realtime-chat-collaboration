@@ -1,0 +1,2 @@
+import { Card } from '../ui/Card';
+export function StatCard({label,value,icon}:{label:string;value:string|number;icon?:React.ReactNode}){return <Card className="p-5"><div className="flex items-center justify-between"><div><p className="text-sm text-slate-500 dark:text-slate-400">{label}</p><p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">{value}</p></div><div className="text-brand-600">{icon}</div></div></Card>}

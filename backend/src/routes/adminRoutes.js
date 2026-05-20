@@ -1,0 +1,12 @@
+import express from 'express';
+import { protect, allowRoles } from '../middleware/auth.js';
+import { getAdminOverview, getMembers, updateMember, getInvites, createInvite, getReports, updateReport } from '../controllers/adminController.js';
+const router = express.Router();
+router.use(protect, allowRoles('owner','admin'));
+router.get('/overview', getAdminOverview);
+router.get('/members', getMembers);
+router.put('/members/:id', updateMember);
+router.route('/invites').get(getInvites).post(createInvite);
+router.get('/reports', getReports);
+router.put('/reports/:id', updateReport);
+export default router;

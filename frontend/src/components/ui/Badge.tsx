@@ -1,0 +1,1 @@
+export function Badge({children,className=''}:{children:React.ReactNode;className?:string}){return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200 ${className}`}>{children}</span>}

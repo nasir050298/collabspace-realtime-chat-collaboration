@@ -1,0 +1,3 @@
+import { Card } from '../../components/ui/Card';
+const faqs=['Is this real-time?','Does it include admin management?','Can I use it for portfolio?','Does it support file sharing?','Can I connect MongoDB later?'];
+export default function FAQ(){return <main className="mx-auto max-w-4xl px-4 py-20"><h1 className="text-5xl font-black">FAQ</h1><div className="mt-10 space-y-4">{faqs.map(q=><Card key={q} className="p-6"><h3 className="font-bold">{q}</h3><p className="mt-2 text-slate-500 dark:text-slate-400">Yes. This project is built as a professional demo and can be extended into a production app.</p></Card>)}</div></main>}

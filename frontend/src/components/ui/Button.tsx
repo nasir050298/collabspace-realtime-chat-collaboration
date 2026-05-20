@@ -1,0 +1,7 @@
+import { ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react';
+import { Link } from 'react-router-dom';
+const base='inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed';
+const variants={primary:'bg-brand-600 text-white hover:bg-brand-700 shadow-lg shadow-brand-600/20',secondary:'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',ghost:'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200',outline:'border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-slate-700 dark:text-slate-200'};
+const sizes={sm:'px-3 py-2 text-sm',md:'px-4 py-2.5',lg:'px-6 py-3 text-lg'};
+export function Button({variant='primary',size='md',className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:keyof typeof variants;size?:keyof typeof sizes}){return <button className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...props}/>}
+export function LinkButton({variant='primary',size='md',className='',to,children,...props}:AnchorHTMLAttributes<HTMLAnchorElement>&{to:string;variant?:keyof typeof variants;size?:keyof typeof sizes}){return <Link to={to} className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...props}>{children}</Link>}

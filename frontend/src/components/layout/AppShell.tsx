@@ -1,0 +1,32 @@
+import { Outlet, NavLink, useNavigate, useParams } from 'react-router-dom';
+import { Bell, Hash, Home, LogOut, MessageCircle, Moon, Search, Settings, Shield, Sun, Users, ListTodo, FileText, Folder, Menu } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useAuthStore } from '../../store/authStore';
+import { useWorkspaceStore } from '../../store/workspaceStore';
+import { useThemeStore } from '../../store/themeStore';
+import { getSocket } from '../../sockets/client';
+import { GlobalSearch } from '../modals/GlobalSearch';
+import { NotificationCenter } from '../modals/NotificationCenter';
+
+export function AppShell(){
+ const {user,logout}=useAuthStore(); const {theme,setTheme}=useThemeStore(); const {workspaces,current,channels,loadWorkspaces,loadWorkspace,loadNotifications}=useWorkspaceStore(); const params=useParams(); const nav=useNavigate(); const [searchOpen,setSearchOpen]=useState(false); const [notOpen,setNotOpen]=useState(false); const [mobile,setMobile]=useState(false);
+ useEffect(()=>{loadWorkspaces();loadNotifications();},[]);
+ useEffect(()=>{if(params.workspaceId) loadWorkspace(params.workspaceId);},[params.workspaceId]);
+ useEffect(()=>{if(user){const s=getSocket();s.emit('user:online',{userId:user.id}); if(params.workspaceId)s.emit('workspace:join',{workspaceId:params.workspaceId});}},[user,params.workspaceId]);
+ const workspaceId=params.workspaceId||current?.id||workspaces[0]?.id||'w1';
+ return <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-white">
+  <aside className="hidden w-20 flex-col items-center gap-3 border-r border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900 md:flex">
+   <button onClick={()=>nav('/app')} className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white font-black">C</button>
+   {workspaces.map(w=><button key={w.id} onClick={()=>nav(`/app/${w.id}/channels/${w.settings.defaultChannel||channels[0]?.id||'c1'}`)} className={`grid h-12 w-12 place-items-center rounded-2xl font-black ${workspaceId===w.id?'bg-slate-900 text-white dark:bg-white dark:text-slate-900':'bg-slate-100 dark:bg-slate-800'}`}>{w.logo}</button>)}
+   <div className="mt-auto space-y-2"><button onClick={()=>setSearchOpen(true)} className="p-3"><Search/></button><button onClick={()=>setTheme(theme==='dark'?'light':'dark')} className="p-3">{theme==='dark'?<Sun/>:<Moon/>}</button></div>
+  </aside>
+  <aside className={`${mobile?'fixed inset-y-0 left-0 z-40 block':'hidden'} w-72 border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:block`}>
+    <div className="flex items-center justify-between"><div><h2 className="font-extrabold">{current?.name||'Workspace'}</h2><p className="text-xs text-slate-500">{current?.members?.length||0} members</p></div><button className="md:hidden" onClick={()=>setMobile(false)}>×</button></div>
+    <div className="mt-5 grid grid-cols-4 gap-2 text-xs"><Quick to={`/app/${workspaceId}/tasks`} icon={<ListTodo/>} label="Tasks"/><Quick to={`/app/${workspaceId}/notes`} icon={<FileText/>} label="Notes"/><Quick to={`/app/${workspaceId}/files`} icon={<Folder/>} label="Files"/><Quick to={`/app/${workspaceId}/settings`} icon={<Settings/>} label="Set"/></div>
+    <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase text-slate-400">Channels</p><div className="space-y-1">{channels.map(c=><NavLink key={c.id} to={`/app/${workspaceId}/channels/${c.id}`} className={({isActive})=>`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${isActive?'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200':'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Hash size={16}/>{c.name}{c.isMuted&&<span className="ml-auto text-xs">muted</span>}</NavLink>)}</div></div>
+    <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase text-slate-400">Direct messages</p><div className="space-y-1">{current?.members?.filter(m=>m.id!==user?.id).map(m=><NavLink key={m.id} to={`/app/${workspaceId}/dm/${m.id}`} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"><span className={`h-2 w-2 rounded-full ${m.status==='online'?'bg-emerald-500':m.status==='away'?'bg-amber-500':m.status==='dnd'?'bg-rose-500':'bg-slate-400'}`}/>{m.name}</NavLink>)}</div></div>
+    <div className="mt-6"><NavLink to={`/app/${workspaceId}/admin`} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><Shield size={16}/>Workspace Admin</NavLink></div>
+  </aside>
+  <main className="flex min-w-0 flex-1 flex-col"><header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900"><div className="flex items-center gap-2"><button className="md:hidden" onClick={()=>setMobile(true)}><Menu/></button><button onClick={()=>setSearchOpen(true)} className="hidden items-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-sm text-slate-500 dark:bg-slate-800 md:flex"><Search size={16}/>Search Ctrl+K</button></div><div className="flex items-center gap-3"><button onClick={()=>setNotOpen(true)} className="relative rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Bell/>{/* dot */}<span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"/></button><NavLink to={`/app/${workspaceId}/settings`} className="rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Settings/></NavLink><div className="flex items-center gap-2"><img src={user?.avatar} className="h-9 w-9 rounded-full"/><span className="hidden text-sm font-bold md:block">{user?.name}</span></div><button onClick={()=>{logout();nav('/login')}} className="rounded-xl p-2 hover:bg-slate-100 dark:hover:bg-slate-800"><LogOut/></button></div></header><div className="min-h-0 flex-1 overflow-hidden"><Outlet/></div></main><GlobalSearch open={searchOpen} onClose={()=>setSearchOpen(false)}/><NotificationCenter open={notOpen} onClose={()=>setNotOpen(false)}/></div>
+}
+function Quick({to,icon,label}:{to:string;icon:React.ReactNode;label:string}){return <NavLink to={to} className="grid place-items-center rounded-xl bg-slate-100 p-2 text-slate-600 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-800 dark:text-slate-300"><span className="[&>svg]:h-4 [&>svg]:w-4">{icon}</span><span>{label}</span></NavLink>}
