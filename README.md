@@ -211,8 +211,6 @@ The project is designed as a portfolio-level full-stack application to demonstra
 
 ![Tablet View](./screenshots/tablet-view.png)
 
-> If your screenshot filenames are different, rename them or update the image paths above.
-
 ---
 
 ## 🚀 Installation
